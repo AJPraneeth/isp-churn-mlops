@@ -1,0 +1,9 @@
+{
+    "Version": 1,
+    "Approval": "PendingManualApproval",
+    "Status": "Completed",
+    "Release": "churn-v1",
+    "Created": "2026-12-31T17:39:11.742000+05:30",
+    "Image": "<account>.dkr.ecr.us-east-1.amazonaws.com/isp-churn-mlops-assets-imagerepository-inwv9k7vyyxy@sha256:866b3426dca44e567f95a0aa3aa57044bb078d3d89c1b1f810ff1c4837631629",
+    "Model": "s3://isp-churn-mlops-assets-artifactbucket-osescqu1rmfn/training-output/53q702kq64jv/model.tar.gz"
+}
