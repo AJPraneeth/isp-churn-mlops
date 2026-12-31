@@ -30,7 +30,7 @@
 <line x1="397" y1="411" x2="243" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#g)" marker-start="url(#g)"/>
 <text x="320" y="402" text-anchor="middle" font-size="12.5" fill="#475569">1 score</text>
 <rect x="140" y="502" width="190" height="58" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/><text x="235.0" y="527" text-anchor="middle" font-size="14" font-weight="bold">Bedrock Guardrail</text><text x="235.0" y="546" text-anchor="middle" font-size="12.5" fill="#334155">input and output</text>
-<rect x="400" y="502" width="190" height="58" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/><text x="495.0" y="527" text-anchor="middle" font-size="14" font-weight="bold">Bedrock</text><text x="495.0" y="546" text-anchor="middle" font-size="12.5" fill="#334155">Claude Haiku 5.5</text>
+<rect x="400" y="502" width="190" height="58" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/><text x="495.0" y="527" text-anchor="middle" font-size="14" font-weight="bold">Bedrock</text><text x="495.0" y="546" text-anchor="middle" font-size="12.5" fill="#334155">Amazon Nova Micro</text>
 <rect x="760" y="502" width="190" height="58" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/><text x="855.0" y="527" text-anchor="middle" font-size="14" font-weight="bold">Safe fallback</text><text x="855.0" y="546" text-anchor="middle" font-size="12.5" fill="#334155">template or manual review</text>
 <line x1="425" y1="443" x2="303" y2="500" stroke="#475569" stroke-width="1.6" marker-end="url(#g)" marker-start="url(#g)"/>
 <text x="350" y="464" text-anchor="end" font-size="12.5" fill="#475569">2 mask, 4 check</text>
