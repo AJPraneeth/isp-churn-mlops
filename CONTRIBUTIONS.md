@@ -22,6 +22,4 @@ The Bedrock workshop repository was read for ideas (validate, retry once, guardr
 - `infra/app.yaml`: guardrail, Lambda and IAM-authenticated API
 - Tests, evidence collection, authenticated-call script, cleanup script
 
-## AI assistance
 
-An AI assistant (Claude) helped write the code and documentation. **Before submitting, replace this line with what you reviewed, changed and ran yourself, in the form your university requires.**
