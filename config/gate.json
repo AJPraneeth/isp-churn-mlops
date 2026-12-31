@@ -1,0 +1,8 @@
+{
+  "description": "Release criteria. The cloud pipeline and the local gate test both read this file.",
+  "metrics": {
+    "recall": {"minimum": 0.75, "parameter": "MinimumRecall"},
+    "precision": {"minimum": 0.45, "parameter": "MinimumPrecision"},
+    "auc": {"minimum": 0.75, "parameter": "MinimumAuc"}
+  }
+}

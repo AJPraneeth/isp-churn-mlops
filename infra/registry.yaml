@@ -1,0 +1,8 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Model Package Group for SageMaker project releases
+Resources:
+  ChurnModelPackageGroup:
+    Type: AWS::SageMaker::ModelPackageGroup
+    Properties:
+      ModelPackageGroupName: !Ref AWS::StackName
+      ModelPackageGroupDescription: Versioned candidates for the churn classifier

@@ -1,0 +1,68 @@
+# Internet customer churn: from trained model to safe retention call
+
+A SageMaker model flags internet customers who are likely to leave. For those customers only, a Bedrock foundation model turns the support notes into a short brief for the retention agent. If anything fails, the agent still gets the customer, with fixed wording in place of generated text.
+
+![Architecture](docs/architecture.svg)
+
+| Read this | For |
+|---|---|
+| [Decision note](docs/decision-note.md) | Why it is built this way, release criteria, safety controls, rollback |
+| [AWS runbook](docs/aws-runbook.md) | Deploying, evidence to capture, demo script, cleanup |
+| [Contributions](CONTRIBUTIONS.md) | What came from the workshop and what is new |
+| [Proposal](docs/proposal.md) | The one-paragraph use case |
+
+## Run it locally (no AWS account, no cost)
+
+Needs Python 3.13 and a Linux or macOS shell. **On Windows, use WSL** for every command in this README and the runbook. Git Bash and PowerShell are not supported: `python3` may open the Microsoft Store, and the deployment tests need a Linux shell.
+
+**Set up with [uv](https://docs.astral.sh/uv/)**, which downloads Python 3.13 if needed and installs the exact versions in `uv.lock`:
+
+```bash
+uv sync
+source .venv/bin/activate
+```
+
+If uv reports `invalid peer certificate: UnknownIssuer` (a proxy or antivirus is inspecting TLS), run `export UV_NATIVE_TLS=true` and try again. For the Docker builds in `scripts/smoke-containers.sh` and `scripts/deploy.sh`, also run `export PROJECT_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt` (the Ubuntu path; the bundle must include the proxy's certificate).
+
+Add packages with `uv add <package>` (`--dev` for development tools). The Docker image and CI install from the same `uv.lock`.
+
+**Then run:**
+
+```bash
+bash scripts/package-model.sh churn-v1                        # passes the gate
+bash scripts/package-model.sh churn-broken --shuffle-labels   # rejected, exit code 1
+python scripts/demo_local.py                                  # every success and failure path
+pytest -q
+```
+
+`demo_local.py` uses the real model, masking, checks and fallbacks. Its two Bedrock calls are canned stand-ins, so it is not evidence of a live Bedrock call. Use the [AWS runbook](docs/aws-runbook.md) for that.
+
+## Where each requirement is met
+
+| Criterion | Code | Evidence |
+|---|---|---|
+| Automated ML pipeline | `scripts/pipeline-definition.py`, `infra/pipeline.yaml` | AWS: pipeline graph |
+| Evaluation gate and failure test | `config/gate.json`, `ml/gate.py` | [pass](docs/evidence/local/gate-pass.txt), [reject](docs/evidence/local/gate-reject.txt) |
+| Registry, versions, approval | `RegisterCandidate` step, `infra/registry.yaml` | AWS: version list |
+| Separate deployment workflow | `.github/workflows/deploy-approved.yml`, `scripts/deploy-approved.sh` | AWS: workflow run |
+| Authenticated inference | `scripts/call_api.py endpoint` | AWS: 403 unsigned, 200 signed |
+| Rollback | [Decision note](docs/decision-note.md#rollback) | Optional AWS drill |
+| Foundation model integration | `app/workflow.py`, `app/services.py` | AWS: brief response |
+| Output validation | `app/brief.py` (`parse`) | `tests/test_app.py` |
+| PII protection | `app/pii.py`, guardrail in `infra/app.yaml` | [local demo](docs/evidence/local/demo-local.txt) |
+| Output safety | `app/brief.py` (`check_safe`), guardrail | [local demo](docs/evidence/local/demo-local.txt) |
+| Dependency failure handling | `app/workflow.py` | [local demo](docs/evidence/local/demo-local.txt) |
+
+## Data
+
+`data/generate.py` creates 3,200 training and 800 test customers from a fixed seed. Every customer, name, NIC, phone number and card number in this repository is made up. Because the data is synthetic, the scores show that the release process works. They say nothing about real churn.
+
+## Layout
+
+```
+ml/       features, training, evaluation, gate, model server
+app/      Lambda workflow: masking, Bedrock calls, validation, fallbacks
+infra/    CloudFormation templates
+scripts/  package, deploy, call, collect evidence, clean up
+config/   release gate, read by both the local test and the cloud pipeline
+```

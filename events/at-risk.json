@@ -1,0 +1,14 @@
+{
+  "customerId": "ISP-004512",
+  "customerName": "Nimal Perera",
+  "features": {
+    "tenure_months": 5,
+    "monthly_charge_lkr": 5490,
+    "support_calls_90d": 5,
+    "downtime_hours_30d": 14.5,
+    "late_payments_6m": 1,
+    "usage_change_pct": -32,
+    "contract": "month_to_month"
+  },
+  "notes": "Mr Perera (NIC 912345678V) called again about evening dropouts since the storm. Router replaced on Monday but the line still fails around 8pm. He works from home and said a neighbour moved to another provider. Call back on 077 123 4567 or nimal.perera@example.com. Paid with card 4111 1111 1111 1111."
+}

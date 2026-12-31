@@ -1,0 +1,14 @@
+{
+  "customerId": "ISP-007731",
+  "customerName": "Kumari Silva",
+  "features": {
+    "tenure_months": 61,
+    "monthly_charge_lkr": 3290,
+    "support_calls_90d": 0,
+    "downtime_hours_30d": 0.5,
+    "late_payments_6m": 0,
+    "usage_change_pct": 12,
+    "contract": "two_year"
+  },
+  "notes": "Asked how to change her Wi-Fi password. Resolved on the call."
+}

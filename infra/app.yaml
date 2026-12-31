@@ -1,0 +1,155 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Retention brief API with a Bedrock guardrail and least-privilege access
+Parameters:
+  ChurnEndpointName:
+    Type: String
+    Description: SageMaker endpoint created by the serving stack
+  FoundationModelName:
+    Type: String
+    Default: anthropic.claude-haiku-5-5
+    Description: Base model name, used to scope IAM
+  InferenceProfilePrefix:
+    Type: String
+    Default: global
+    AllowedValues: [global, us, eu, in, jp, au, ca]
+    Description: Cross-Region inference profile. Choose a geography to keep data inside it.
+  AllowSimulation:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+    Description: Accept the "simulate" field. Turn on for the demo only.
+  GuardrailRevision:
+    Type: String
+    Default: r1
+    Description: Change this whenever the guardrail policy below changes, to publish a new version
+
+Resources:
+  Guardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub '${AWS::StackName}-guardrail'
+      BlockedInputMessaging: Blocked by policy.
+      BlockedOutputsMessaging: Blocked by policy.
+      ContentPolicyConfig:
+        FiltersConfig:
+          - {Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE}
+          # Angry customers are normal in support notes, so input filters are looser than output.
+          - {Type: HATE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: INSULTS, InputStrength: LOW, OutputStrength: HIGH}
+          - {Type: SEXUAL, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: HIGH}
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - {Type: NAME, Action: ANONYMIZE}
+          - {Type: ADDRESS, Action: ANONYMIZE}
+          - {Type: EMAIL, Action: ANONYMIZE}
+          - {Type: PHONE, Action: ANONYMIZE}
+          - {Type: PASSWORD, Action: ANONYMIZE}
+          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: ANONYMIZE}
+        RegexesConfig:
+          - Name: SriLankaNIC
+            Description: National identity card, old and new formats
+            Pattern: '\b(?:\d{9}[VvXx]|(?:19|20)\d{10})\b'
+            Action: ANONYMIZE
+  GuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt Guardrail.GuardrailId
+      Description: !Sub 'Policy revision ${GuardrailRevision}'
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-brief'
+      RetentionInDays: 7
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: PrepareBriefs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: sagemaker:InvokeEndpoint
+                Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/${ChurnEndpointName}'
+              - Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource: !GetAtt Guardrail.GuardrailArn
+              # A cross-Region profile needs the profile and the model behind it.
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfilePrefix}.${FoundationModelName}'
+                  - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelName}'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-brief'
+      Runtime: python3.13
+      Handler: handler.handler
+      Code: ../build/lambda
+      Role: !GetAtt FunctionRole.Arn
+      Timeout: 29
+      MemorySize: 512
+      LoggingConfig: {LogGroup: !Ref FunctionLogs}
+      Environment:
+        Variables:
+          CHURN_ENDPOINT: !Ref ChurnEndpointName
+          GUARDRAIL_ID: !GetAtt Guardrail.GuardrailId
+          GUARDRAIL_VERSION: !GetAtt GuardrailVersion.Version
+          BEDROCK_MODEL_ID: !Sub '${InferenceProfilePrefix}.${FoundationModelName}'
+          ALLOW_SIMULATION: !Ref AllowSimulation
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-api'
+      ProtocolType: HTTP
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 30000
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: POST /briefs
+      AuthorizationType: AWS_IAM
+      Target: !Sub 'integrations/${Integration}'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 5, ThrottlingRateLimit: 2}
+  ApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/briefs'
+
+Outputs:
+  BriefUrl:
+    Value: !Sub '${Api.ApiEndpoint}/briefs'
+  GuardrailId:
+    Value: !GetAtt Guardrail.GuardrailId
+  GuardrailVersion:
+    Value: !GetAtt GuardrailVersion.Version

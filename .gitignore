@@ -1,0 +1,7 @@
+artifacts/
+build/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+*.pem

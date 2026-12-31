@@ -1,0 +1,6 @@
+# Shell scripts and hashed data must keep LF endings on every platform.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.mp4 binary

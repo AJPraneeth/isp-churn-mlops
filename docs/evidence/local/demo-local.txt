@@ -1,0 +1,201 @@
+
+=== At-risk customer
+  log: {"event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+  log: {"event": "guardrail_input", "status": "NONE"}
+  sent to the foundation model: Mr [CUSTOMER] (NIC [NIC]) called again about evening dropouts since the storm. Router replaced on Monday but the line still fails around 8pm. He works from home and said a neighbour moved to another provider. Call back on [PHONE] or [EMAIL]. Paid with card [CARD].
+  log: {"event": "guardrail_output", "status": "NONE"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "Evening dropouts continue after a router replacement, and the customer works from home.",
+    "talkingPoints": [
+      "Acknowledge that the first repair did not fix the line.",
+      "Agree a technician visit during the evening fault window."
+    ],
+    "offerCode": "TECH_VISIT",
+    "offer": "Free priority technician visit."
+  },
+  "briefSource": "foundation_model",
+  "degradedReason": null
+}
+
+=== Low-risk customer: no foundation model call
+{
+  "action": "no_action",
+  "prediction": {
+    "churnProbability": 0.0054,
+    "atRisk": false,
+    "drivers": [],
+    "modelVersion": "churn-v1"
+  },
+  "brief": null,
+  "briefSource": "none",
+  "degradedReason": null
+}
+
+=== Prompt injection in the notes
+  log: {"event": "notes_masked", "kinds": []}
+  log: {"event": "guardrail_input", "status": "BLOCKED"}
+  log: {"event": "brief_withheld", "error": "input blocked by guardrail"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "blocked_by_safety_check"
+}
+
+=== Fault: scoring_down
+  log: {"event": "scoring_failed", "error": "sagemaker:SimulatedOutage"}
+{
+  "action": "manual_review",
+  "prediction": null,
+  "brief": null,
+  "briefSource": "none",
+  "degradedReason": "scoring_unavailable"
+}
+
+=== Fault: guardrail_down
+  log: {"event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+  log: {"event": "brief_failed", "error": "guardrail:SimulatedOutage"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "foundation_model_unavailable"
+}
+
+=== Fault: model_down
+  log: {"event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+  log: {"event": "guardrail_input", "status": "NONE"}
+  log: {"event": "generation_attempt_failed", "attempt": 1, "error": "bedrock:SimulatedOutage"}
+  log: {"event": "brief_failed", "error": "bedrock:SimulatedOutage"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "foundation_model_unavailable"
+}
+
+=== Fault: malformed_output
+  log: {"event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+  log: {"event": "guardrail_input", "status": "NONE"}
+  log: {"event": "generation_attempt_failed", "attempt": 1, "error": "output is not one JSON object"}
+  log: {"event": "generation_attempt_failed", "attempt": 2, "error": "output is not one JSON object"}
+  log: {"event": "brief_invalid", "error": "output is not one JSON object"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "output_failed_validation"
+}
+
+=== Fault: unsafe_output
+  log: {"event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+  log: {"event": "guardrail_input", "status": "NONE"}
+  log: {"event": "brief_withheld", "error": "personal data"}
+{
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "blocked_by_safety_check"
+}
