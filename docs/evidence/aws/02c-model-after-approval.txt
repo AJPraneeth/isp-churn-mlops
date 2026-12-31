@@ -1,0 +1,8 @@
+{
+    "Version": 1,
+    "Approval": "Approved",
+    "Description": "Reviewed: recall, precision and AUC meet the release gate",
+    "Release": "churn-v1",
+    "LastModified": "2026-12-31T20:36:06.744000+05:30",
+    "ApprovedBy": "arn:aws:iam::<account>:user/churn-admin"
+}

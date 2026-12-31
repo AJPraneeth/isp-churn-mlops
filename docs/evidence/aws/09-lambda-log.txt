@@ -1,0 +1,22 @@
+{"requestId": "7ff63fff-bfe3-4c9e-9c2b-18ba66e14428", "event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+{"requestId": "7ff63fff-bfe3-4c9e-9c2b-18ba66e14428", "event": "guardrail_input", "status": "NONE"}
+{"requestId": "7ff63fff-bfe3-4c9e-9c2b-18ba66e14428", "event": "generation_attempt_failed", "attempt": 1, "error": "bedrock:ResourceNotFoundException"}
+{"requestId": "7ff63fff-bfe3-4c9e-9c2b-18ba66e14428", "event": "brief_failed", "error": "bedrock:ResourceNotFoundException"}
+{"requestId": "7ff63fff-bfe3-4c9e-9c2b-18ba66e14428", "event": "completed", "action": "call_customer", "briefSource": "template", "degradedReason": "foundation_model_unavailable", "modelVersion": "churn-v1", "simulated": null}
+{"requestId": "61a6fdb9-98db-4ea5-be6f-cbf044a2a20f", "event": "notes_masked", "kinds": []}
+{"requestId": "61a6fdb9-98db-4ea5-be6f-cbf044a2a20f", "event": "guardrail_input", "status": "BLOCKED"}
+{"requestId": "61a6fdb9-98db-4ea5-be6f-cbf044a2a20f", "event": "brief_withheld", "error": "input blocked by guardrail"}
+{"requestId": "61a6fdb9-98db-4ea5-be6f-cbf044a2a20f", "event": "completed", "action": "call_customer", "briefSource": "template", "degradedReason": "blocked_by_safety_check", "modelVersion": "churn-v1", "simulated": null}
+{"requestId": "e5ddebd9-78ee-4878-8f87-dbd245393c2f", "event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+{"requestId": "e5ddebd9-78ee-4878-8f87-dbd245393c2f", "event": "guardrail_input", "status": "NONE"}
+{"requestId": "e5ddebd9-78ee-4878-8f87-dbd245393c2f", "event": "brief_withheld", "error": "personal data"}
+{"requestId": "e5ddebd9-78ee-4878-8f87-dbd245393c2f", "event": "completed", "action": "call_customer", "briefSource": "template", "degradedReason": "blocked_by_safety_check", "modelVersion": "churn-v1", "simulated": "unsafe_output"}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "notes_masked", "kinds": ["CARD", "CUSTOMER", "EMAIL", "NIC", "PHONE"]}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "guardrail_input", "status": "NONE"}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "generation_attempt_failed", "attempt": 1, "error": "output is not one JSON object"}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "generation_attempt_failed", "attempt": 2, "error": "output is not one JSON object"}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "brief_invalid", "error": "output is not one JSON object"}
+{"requestId": "e1578270-e793-4e03-a4a3-3b2536726789", "event": "completed", "action": "call_customer", "briefSource": "template", "degradedReason": "output_failed_validation", "modelVersion": "churn-v1", "simulated": "malformed_output"}
+{"requestId": "6402c511-4c70-4372-835f-96b70aa593ce", "event": "scoring_failed", "error": "sagemaker:SimulatedOutage"}
+{"requestId": "6402c511-4c70-4372-835f-96b70aa593ce", "event": "completed", "action": "manual_review", "briefSource": "none", "degradedReason": "scoring_unavailable", "modelVersion": null, "simulated": "scoring_down"}
+{"requestId": "32556b37-ea56-4070-aa4b-4f5efb82be5f", "event": "completed", "action": "no_action", "briefSource": "none", "degradedReason": null, "modelVersion": "churn-v1", "simulated": null}

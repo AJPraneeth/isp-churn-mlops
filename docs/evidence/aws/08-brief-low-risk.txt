@@ -1,0 +1,20 @@
+
+== Without credentials (must be refused): HTTP 403
+{
+  "message": "Forbidden"
+}
+
+== Signed with IAM credentials: HTTP 200
+{
+  "requestId": "32556b37-ea56-4070-aa4b-4f5efb82be5f",
+  "action": "no_action",
+  "prediction": {
+    "churnProbability": 0.0054,
+    "atRisk": false,
+    "drivers": [],
+    "modelVersion": "churn-v1"
+  },
+  "brief": null,
+  "briefSource": "none",
+  "degradedReason": null
+}

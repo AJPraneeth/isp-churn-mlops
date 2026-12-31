@@ -1,0 +1,32 @@
+
+== Without credentials (must be refused): HTTP 403
+{
+  "message": "Forbidden"
+}
+
+== Signed with IAM credentials: HTTP 200
+{
+  "requestId": "61a6fdb9-98db-4ea5-be6f-cbf044a2a20f",
+  "action": "call_customer",
+  "prediction": {
+    "churnProbability": 0.9509,
+    "atRisk": true,
+    "drivers": [
+      "frequent support calls",
+      "short time as a customer",
+      "falling data usage"
+    ],
+    "modelVersion": "churn-v1"
+  },
+  "brief": {
+    "summary": "This customer is flagged as likely to leave. Main signals: frequent support calls, short time as a customer, falling data usage.",
+    "talkingPoints": [
+      "Ask how the service has been and let the customer explain.",
+      "Read the support history yourself before the call."
+    ],
+    "offerCode": "NONE",
+    "offer": "No offer. Listen and record the reason."
+  },
+  "briefSource": "template",
+  "degradedReason": "blocked_by_safety_check"
+}

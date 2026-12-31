@@ -1,0 +1,17 @@
+
+== Without credentials (must be refused): HTTP 403
+{
+  "message": "Missing Authentication Token"
+}
+
+== Signed with IAM credentials: HTTP 200
+{
+  "churnProbability": 0.9509,
+  "atRisk": true,
+  "drivers": [
+    "frequent support calls",
+    "short time as a customer",
+    "falling data usage"
+  ],
+  "modelVersion": "churn-v1"
+}

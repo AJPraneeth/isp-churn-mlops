@@ -41,17 +41,19 @@ pytest -q
 
 | Criterion | Code | Evidence |
 |---|---|---|
-| Automated ML pipeline | `scripts/pipeline-definition.py`, `infra/pipeline.yaml` | AWS: pipeline graph |
-| Evaluation gate and failure test | `config/gate.json`, `ml/gate.py` | [pass](docs/evidence/local/gate-pass.txt), [reject](docs/evidence/local/gate-reject.txt) |
-| Registry, versions, approval | `RegisterCandidate` step, `infra/registry.yaml` | AWS: version list |
-| Separate deployment workflow | `.github/workflows/deploy-approved.yml`, `scripts/deploy-approved.sh` | AWS: workflow run |
-| Authenticated inference | `scripts/call_api.py endpoint` | AWS: 403 unsigned, 200 signed |
-| Rollback | [Decision note](docs/decision-note.md#rollback) | Optional AWS drill |
-| Foundation model integration | `app/workflow.py`, `app/services.py` | AWS: brief response |
-| Output validation | `app/brief.py` (`parse`) | `tests/test_app.py` |
-| PII protection | `app/pii.py`, guardrail in `infra/app.yaml` | [local demo](docs/evidence/local/demo-local.txt) |
-| Output safety | `app/brief.py` (`check_safe`), guardrail | [local demo](docs/evidence/local/demo-local.txt) |
-| Dependency failure handling | `app/workflow.py` | [local demo](docs/evidence/local/demo-local.txt) |
+| Automated ML pipeline | `scripts/pipeline-definition.py`, `infra/pipeline.yaml` | [All four steps succeeded](docs/evidence/aws/01-pipeline-steps.txt) |
+| Evaluation gate and failure test | `config/gate.json`, `ml/gate.py` | [pass](docs/evidence/local/gate-pass.txt), [reject](docs/evidence/local/gate-reject.txt), [cloud scores](docs/evidence/aws/02b-cloud-evaluation.txt) |
+| Registry, versions, approval | `RegisterCandidate` step, `infra/registry.yaml` | [Before approval](docs/evidence/aws/02a-model-before-approval.txt), [after](docs/evidence/aws/02c-model-after-approval.txt) |
+| Separate deployment workflow | `.github/workflows/deploy-approved.yml`, `scripts/deploy-approved.sh` | [Workflow run](https://github.com/AJPraneeth/isp-churn-mlops/actions/runs/52987397685), [log extract](docs/evidence/aws/10-github-deployment.txt) |
+| Authenticated inference | `scripts/call_api.py endpoint` | [403 unsigned, 200 signed](docs/evidence/aws/04-endpoint-auth.txt) |
+| Rollback | [Decision note](docs/decision-note.md#rollback) | Explained, not run live |
+| Foundation model integration | `app/workflow.py`, `app/services.py` | Integrated and deployed, but **no successful live model reply yet**: [Bedrock refused the call](docs/evidence/aws/05-brief-bedrock-unavailable.txt) |
+| Output validation | `app/brief.py` (`parse`) | `tests/test_app.py`, [simulated malformed output](docs/evidence/aws/07-simulated-malformed_output.txt) |
+| PII protection | `app/pii.py`, guardrail in `infra/app.yaml` | [local demo](docs/evidence/local/demo-local.txt), [live log](docs/evidence/aws/09-lambda-log.txt) |
+| Output safety | `app/brief.py` (`check_safe`), guardrail | [local demo](docs/evidence/local/demo-local.txt), [live guardrail blocks an injection](docs/evidence/aws/06-brief-injection.txt), [simulated unsafe output](docs/evidence/aws/07-simulated-unsafe_output.txt) |
+| Dependency failure handling | `app/workflow.py` | [local demo](docs/evidence/local/demo-local.txt), [real Bedrock failure](docs/evidence/aws/05-brief-bedrock-unavailable.txt), [simulated scoring outage](docs/evidence/aws/07-simulated-scoring_down.txt) |
+
+Files named `07-simulated-*` come from the live API with one dependency's answer replaced on purpose; the checks and fallbacks are the real ones. The new AWS account did not have access to Claude Haiku 5.5, so the app was deployed with Claude Haiku 4.5, which was still waiting for account access when this evidence was collected.
 
 ## Data
 

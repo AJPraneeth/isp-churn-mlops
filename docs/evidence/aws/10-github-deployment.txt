@@ -1,0 +1,10 @@
+{"conclusion":"success","createdAt":"2026-12-31T15:06:21Z","headSha":"c3f3947ba02a73163afbab765139a3112dc6dc72","updatedAt":"2026-12-31T15:10:32Z","url":"https://github.com/AJPraneeth/isp-churn-mlops/actions/runs/52987397685"}
+
+Approved package: arn:aws:sagemaker:us-east-1:<account>:model-package/isp-churn-mlops-registry/1
+Serving image: <account>.dkr.ecr.us-east-1.amazonaws.com/isp-churn-mlops-assets-imagerepository-inwv9k7vyyxy@sha256:866b3426dca44e567f95a0aa3aa57044bb078d3d89c1b1f810ff1c4837631629
+Model artifact: s3://isp-churn-mlops-assets-artifactbucket-osescqu1rmfn/training-output/53q702kq64jv/model.tar.gz
+CloudFormation stack status: CREATE_IN_PROGRESS
+CloudFormation stack status: CREATE_COMPLETE
+Successfully created/updated stack - isp-churn-mlops
+|  isp-churn-mlops |  InService  |
+{"churnProbability": 0.9509, "atRisk": true, "drivers": ["frequent support calls", "short time as a customer", "falling data usage"], "modelVersion": "churn-v1"}
