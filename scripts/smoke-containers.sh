@@ -29,9 +29,12 @@ mkdir -p "$scratch"/{train,test,model,archive,evaluation}
 cp data/train.csv "$scratch/train/"
 cp data/test.csv "$scratch/test/"
 run=(docker run --rm --platform linux/amd64 --network none)
-"${run[@]}" -v "$scratch/train:/opt/ml/input/data/train:ro" -v "$scratch/model:/opt/ml/model" \
-  -e PROJECT_MODEL_VERSION=ci-smoke churn:ci-training train
-tar -czf "$scratch/archive/model.tar.gz" -C "$scratch/model" model.joblib metadata.json
+# Same command, paths and variables as the TrainModel step in scripts/pipeline-definition.py.
+"${run[@]}" --entrypoint bash -v "$scratch/train:/opt/ml/processing/train:ro" \
+  -v "$scratch/archive:/opt/ml/processing/model" -e PROJECT_MODEL_VERSION=ci-smoke \
+  -e PROJECT_DATA_DIR=/opt/ml/processing/train -e PROJECT_MODEL_DIR=/tmp/model churn:ci-training \
+  -c "mkdir -p /tmp/model && python /opt/program/train.py && tar -czf /opt/ml/processing/model/model.tar.gz -C /tmp/model model.joblib metadata.json"
+tar -xzf "$scratch/archive/model.tar.gz" -C "$scratch/model"
 "${run[@]}" --entrypoint python -v "$scratch/archive:/opt/ml/processing/model:ro" \
   -v "$scratch/test:/opt/ml/processing/data:ro" -v "$scratch/evaluation:/opt/ml/processing/evaluation" \
   churn:ci-training /opt/program/evaluate.py --model /opt/ml/processing/model/model.tar.gz \

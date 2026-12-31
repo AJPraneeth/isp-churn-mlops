@@ -1,8 +1,8 @@
 # Technical decision note
 
-**Architecture.** The model is tabular logistic regression: it trains in seconds, and its coefficients give the risk signals that the brief uses. Building, approving and deploying are separate steps with separate permissions. SageMaker Pipelines builds a candidate, a person approves it, and GitHub Actions deploys it using a short-lived OIDC role. The Lambda workflow calls the foundation model only for at-risk customers, which limits cost and data exposure.
+**Architecture.** The model is tabular logistic regression: it trains in seconds, and its coefficients give the risk signals that the brief uses. Building, approving and deploying are separate steps with separate permissions. SageMaker Pipelines builds a candidate (training runs as a Processing job because my new AWS account had no training job quota), a person approves it, and GitHub Actions deploys it using a short-lived OIDC role. The Lambda workflow calls the foundation model only for at-risk customers, which limits cost and data exposure.
 
-**Release criteria.** The gate uses a held-out test split that the training job cannot read.
+**Release criteria.** The gate uses a held-out test split that the training step cannot read.
 
 | Metric | Minimum | Why | churn-v1 |
 |---|---|---|---|

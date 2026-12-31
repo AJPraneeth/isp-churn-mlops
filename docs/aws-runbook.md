@@ -13,7 +13,7 @@ export PROJECT_ACCOUNT_ID=123456789012
 aws sts get-caller-identity
 ```
 
-- In **Service Quotas → Amazon SageMaker**, check at least 1 for `ml.t3.large` training job usage, `ml.t3.medium` processing job usage and `ml.t2.medium` endpoint usage. New accounts can have 0, and increases take time, so **check this first**. Any update to a live endpoint needs an endpoint quota of 2.
+- In **Service Quotas → Amazon SageMaker**, check at least 1 for `ml.t3.medium` processing job usage (training and evaluation both use it) and `ml.t2.medium` endpoint usage. New accounts can have 0, and increases take time, so **check this first**. Any update to a live endpoint needs an endpoint quota of 2.
 - To use other sizes, set `PROJECT_TRAINING_INSTANCE_TYPE`, `PROJECT_EVALUATION_INSTANCE_TYPE` or `PROJECT_INSTANCE_TYPE`.
 - In the **Bedrock console → Playground**, send one message to Claude Haiku 5.5. This completes any first-use form or subscription for your account.
 - Set an AWS Budgets alert.

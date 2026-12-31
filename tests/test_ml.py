@@ -79,7 +79,22 @@ def test_cloud_pipeline_uses_the_same_gate():
     assert [s["Type"] for s in condition["Arguments"]["IfSteps"]] == ["RegisterModel"]
     assert [s["Type"] for s in condition["Arguments"]["ElseSteps"]] == ["Fail"]
     assert condition["Arguments"]["IfSteps"][0]["Arguments"]["ModelApprovalStatus"] == "PendingManualApproval"
-    assert "test.csv" not in json.dumps(training), "the training job must not see the test split"
+    assert "test.csv" not in json.dumps(training), "the training step must not see the test split"
+
+
+def test_registered_model_is_the_one_that_was_trained_and_evaluated():
+    args = ["bucket", "s3://b/train.csv", "s3://b/test.csv", "train-img", "serve-img", "role", "group", "v1", "a", "b", "c"]
+    out = subprocess.run([sys.executable, ROOT / "scripts/pipeline-definition.py", *args],
+                         check=True, capture_output=True, text=True).stdout
+    training, evaluation, condition = json.loads(out)["Steps"]
+    output = training["Arguments"]["ProcessingOutputConfig"]["Outputs"][0]
+    # deploy-approved.sh accepts only s3://BUCKET/training-output/*/model.tar.gz
+    assert output["S3Output"]["S3Uri"]["Std:Join"]["Values"][0] == "s3://bucket/training-output"
+    registered = condition["Arguments"]["IfSteps"][0]["Arguments"]["InferenceSpecification"]["Containers"][0]["ModelDataUrl"]
+    evaluated = evaluation["Arguments"]["ProcessingInputs"][0]["S3Input"]["S3Uri"]
+    assert registered == evaluated
+    assert registered["Std:Join"]["Values"] == [
+        {"Get": f"Steps.TrainModel.ProcessingOutputConfig.Outputs['{output['OutputName']}'].S3Output.S3Uri"}, "model.tar.gz"]
 
 
 @pytest.mark.parametrize("change", [

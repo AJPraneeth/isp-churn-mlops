@@ -88,7 +88,7 @@ train_uri="s3://$bucket/training-data/train/$train_digest/train.csv"
 test_uri="s3://$bucket/training-data/test/$test_digest/test.csv"
 python3 scripts/pipeline-definition.py "$bucket" "$train_uri" "$test_uri" "$training_image" \
   "$serving_image" "$job_role" "$registry_stack" "$version" \
-  "${PROJECT_TRAINING_INSTANCE_TYPE:-ml.t3.large}" \
+  "${PROJECT_TRAINING_INSTANCE_TYPE:-ml.t3.medium}" \
   "${PROJECT_EVALUATION_INSTANCE_TYPE:-ml.t3.medium}" \
   "${PROJECT_INSTANCE_TYPE:-ml.t2.medium}" > "$definition"
 definition_digest=$(sha256 "$definition")

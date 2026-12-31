@@ -2,6 +2,7 @@
 
 Adapted from the workshop. Changed here: the gate checks every metric in
 config/gate.json, and the test split goes only to the evaluation step.
+Training runs as a Processing job instead of a training job.
 """
 
 import json
@@ -16,7 +17,16 @@ GATE = json.loads((Path(__file__).resolve().parents[1] / "config/gate.json").rea
     package_group, version, training_type, evaluation_type, serving_type,
 ) = sys.argv[1:]
 
-model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
+# Reading the location from the step also makes the later steps wait for training.
+model_uri = {
+    "Std:Join": {
+        "On": "/",
+        "Values": [
+            {"Get": "Steps.TrainModel.ProcessingOutputConfig.Outputs['model'].S3Output.S3Uri"},
+            "model.tar.gz",
+        ],
+    }
+}
 report_prefix = {
     "Std:Join": {
         "On": "/",
@@ -30,31 +40,6 @@ report_uri = {
     }
 }
 
-training = {
-    "Name": "TrainModel",
-    "Type": "Training",
-    "Arguments": {
-        "RoleArn": job_role,
-        "AlgorithmSpecification": {"TrainingImage": training_image, "TrainingInputMode": "File"},
-        "InputDataConfig": [{
-            "ChannelName": "train",
-            "DataSource": {"S3DataSource": {
-                "S3DataType": "S3Prefix",
-                "S3Uri": train_uri,
-                "S3DataDistributionType": "FullyReplicated",
-            }},
-        }],
-        "OutputDataConfig": {"S3OutputPath": f"s3://{bucket}/training-output"},
-        "ResourceConfig": {"InstanceType": training_type, "InstanceCount": 1, "VolumeSizeInGB": 10},
-        "StoppingCondition": {"MaxRuntimeInSeconds": 900},
-        "Environment": {
-            "PROJECT_MODEL_VERSION": version,
-        },
-        "EnableNetworkIsolation": True,
-    },
-}
-
-
 def processing_input(name, uri):
     return {
         "InputName": name,
@@ -66,6 +51,46 @@ def processing_input(name, uri):
             "S3DataDistributionType": "FullyReplicated",
         },
     }
+
+
+# Training runs as a Processing job because new AWS accounts often have no training job quota.
+# The code and image are the same ones a training job would use.
+training = {
+    "Name": "TrainModel",
+    "Type": "Processing",
+    "Arguments": {
+        "RoleArn": job_role,
+        "AppSpecification": {
+            "ImageUri": training_image,
+            "ContainerEntrypoint": ["bash", "-c", (
+                "mkdir -p /tmp/model && python /opt/program/train.py"
+                " && tar -czf /opt/ml/processing/model/model.tar.gz -C /tmp/model model.joblib metadata.json"
+            )],
+        },
+        "Environment": {
+            "PROJECT_MODEL_VERSION": version,
+            "PROJECT_DATA_DIR": "/opt/ml/processing/train",
+            "PROJECT_MODEL_DIR": "/tmp/model",
+        },
+        "ProcessingInputs": [processing_input("train", train_uri)],
+        "ProcessingResources": {
+            "ClusterConfig": {"InstanceCount": 1, "InstanceType": training_type, "VolumeSizeInGB": 10}
+        },
+        "ProcessingOutputConfig": {"Outputs": [{
+            "OutputName": "model",
+            "S3Output": {
+                "S3Uri": {"Std:Join": {
+                    "On": "/",
+                    "Values": [f"s3://{bucket}/training-output", {"Get": "Execution.PipelineExecutionId"}],
+                }},
+                "LocalPath": "/opt/ml/processing/model",
+                "S3UploadMode": "EndOfJob",
+            },
+        }]},
+        "NetworkConfig": {"EnableNetworkIsolation": True},
+        "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+    },
+}
 
 
 evaluation = {
